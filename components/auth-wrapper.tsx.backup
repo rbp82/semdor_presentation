@@ -1,0 +1,56 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { Link } from "@heroui/link";
+
+import { useAuth } from "@/contexts/auth-context";
+import Component from "@/components/sidebar";
+import LoginComponent from "@/components/login";
+import BasicNavbar from "@/components/basic-navbar";
+
+const publicRoutes = ["/login"];
+
+export default function AuthWrapper({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, loading } = useAuth();
+  const pathname = usePathname();
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Se autenticado, mostrar sidebar
+  if (isAuthenticated) {
+    return (
+      <div className="flex h-screen">
+        <Component>
+          {children}
+          <footer className="mt-auto w-full flex items-center justify-center py-3">
+            <Link
+              className="flex items-center gap-1 text-current"
+              href="https://heroui.com?utm_source=next-app-template"
+              isExternal
+              title="heroui.com homepage"
+            >
+              <span className="text-default-600">Powered by</span>
+              <p className="text-primary">HeroUI</p>
+            </Link>
+          </footer>
+        </Component>
+      </div>
+    );
+  }
+
+// Se não autenticado, mostrar BasicNavbar com conteúdo
+    return (
+        <div className="min-h-screen">
+            <BasicNavbar />
+        <main className="pt-[60px] min-h-[calc(100vh-60px)] flex flex-col">
+            {children}
+        </main>
+        </div>
+    );
+}
